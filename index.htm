@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SLO 1.7 - GPP vs NPP</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f9fafb; margin: 0; padding: 20px; color: #0f172a; }
+    .wrap { max-width: 960px; margin: 0 auto; display: grid; gap: 16px; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    .box { background: #f1f5f9; border: 1px dashed #cbd5e1; padding: 12px; border-radius: 8px; }
+    textarea { width: 100%; min-height: 160px; border-radius: 8px; border: 1px solid #cbd5e1; padding: 12px; font-size: 14px; margin-top: 8px; }
+    .btn { background: #2563eb; color: white; border: none; border-radius: 8px; padding: 10px 14px; cursor: pointer; }
+    .btn[disabled] { background: #93c5fd; cursor: not-allowed; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 8px; font-size: 12px; background: #eef2ff; color: #3730a3; margin-left: 8px; }
+    .bar { height: 10px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #10b981); width: 0%; }
+    .note { font-size: 12px; color: #64748b; margin-top: 6px; display: flex; justify-content: space-between; }
+    .wc-ok { color: #16a34a; }
+    .wc-no { color: #dc2626; }
+    hr { border: 0; height: 1px; background: #e5e7eb; margin: 12px 0; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>SLO 1.7 - GPP vs NPP</h1>
+
+    <div class="card">
+      <strong>Learning Objective</strong>
+      <div id="objective" class="box"></div>
+    </div>
+
+    <div class="card">
+      <strong>Question for Students</strong>
+      <div id="question" class="box"></div>
+      <button class="btn" id="copyQ" style="margin-top:8px;">Copy Question</button>
+    </div>
+
+    <div class="card">
+      <label><strong>Student Response (type your response in the text box)</strong></label>
+      <textarea id="response" placeholder="Type your response here…"></textarea>
+      <div class="note">
+        <span>* Write at least 100 words to receive a score.</span>
+        <span id="wcDisplay">0 / 100 words</span>
+      </div>
+      <button class="btn" id="run" disabled>⚡ Evaluate</button>
+      <span id="pill" class="badge"></span>
+    </div>
+
+    <div class="card" id="overallCard" style="display:none;">
+      <strong>Overall: <span id="overall"></span></strong>
+      <div class="bar"><div id="barFill" class="fill"></div></div>
+      <div style="font-size:12px;color:#64748b;">This is an automated estimate. Use with teacher judgment.</div>
+    </div>
+
+    <div class="card" id="breakdownCard" style="display:none;">
+      <strong>Breakdown</strong>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px;">
+        <div><div>Definitions</div><div id="defsVal">0</div></div>
+        <div><div>Relations</div><div id="relVal">0</div></div>
+        <div><div>Quantitative</div><div id="quantVal">0</div></div>
+        <div><div>Clarity</div><div id="clarVal">0</div></div>
+      </div>
+    </div>
+
+    <div class="card" id="nextCard" style="display:none;">
+      <strong>Next steps to level up</strong>
+      <ul id="missList"></ul>
+    </div>
+
+    <div class="card">
+      <strong>Sample Responses</strong>
+      <div>
+        <div><em>Highly Proficient (90–100)</em></div>
+        <div class="box">Gross Primary Productivity (GPP) is the total energy captured from sunlight through photosynthesis in an ecosystem, while Net Primary Productivity (NPP) is the portion left after subtracting the energy used in respiration. For example, if plants capture 2000 kcal/m²/yr and use 500 kcal/m²/yr for respiration, the NPP is 1500 kcal/m²/yr. Light availability strongly influences these values.</div>
+        <hr>
+        <div><em>Proficient (80–89)</em></div>
+        <div class="box">Gross Primary Productivity (GPP) is all the energy from photosynthesis. Net Primary Productivity (NPP) is what remains after plants respire. Less sunlight lowers both.</div>
+        <hr>
+        <div><em>Developing (70–79)</em></div>
+        <div class="box">GPP and NPP are about energy in ecosystems. They are connected. GPP is energy made, NPP is what is left after respiration, I think.</div>
+        <hr>
+        <div><em>Beginning (60–69)</em></div>
+        <div class="box">GPP means energy. NPP means plants.</div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const SLO_CONFIG = {
+      objective: "I can determine the rate of how solar energy is acquired and transferred by living organisms, and identify the difference between gross primary productivity (GPP) and net primary productivity (NPP) in an ecosystem.",
+      question: "Explain the difference between Gross Primary Productivity (GPP) and Net Primary Productivity (NPP). Include how respiration affects the relationship between them, and give an example of how light availability might influence productivity in an aquatic ecosystem. Support your explanation with quantitative detail if possible (e.g., kcal/m²/yr). Then type your response in the text box below.",
+      levels: [
+        { id: 0, label: "Insufficient Evidence", min: 0 },
+        { id: 1, label: "Beginning", min: 60 },
+        { id: 2, label: "Developing", min: 70 },
+        { id: 3, label: "Proficient", min: 80 },
+        { id: 4, label: "Highly Proficient", min: 90 }
+      ],
+      signals: {
+        defs: { requiredAny: [/gpp|gross primary productivity/i, /npp|net primary productivity/i] },
+        relations: { requiredAny: [/respiration/i, /total/i, /after/i, /minus/i, /difference/i] },
+        quant: { units: [/kcal.*m2.*yr/i, /kcal.*m².*yr/i, /kcal.*m\^?2.*yr/i, /kj.*m2.*yr/i, /kj.*m².*yr/i, /kj.*m\^?2.*yr/i, /g.*m2.*yr/i, /g.*m².*yr/i, /g.*m\^?2.*yr/i, /mol|ppm|grams?|kilojoules?|kJ|kcal|kilocalories?/i], number: /\b\d{1,3}(?:,\d{3})*(?:\.\d+)?\b|\b\d+(?:\.\d+)?\b/ },
+        clarity: { minWords: 100 }
+      }
+    };
+
+    document.getElementById('objective').textContent = SLO_CONFIG.objective;
+    document.getElementById('question').textContent = SLO_CONFIG.question;
+    document.getElementById('copyQ').addEventListener('click',()=>navigator.clipboard.writeText(SLO_CONFIG.question));
+
+    function countWords(text){ return text.trim().split(/\s+/).filter(Boolean).length; }
+
+    function scoreResponse(text){
+      const t = text.toLowerCase();
+      const n = countWords(text);
+      if(n < SLO_CONFIG.signals.clarity.minWords){
+        return { total:0, levelGuess:0, details:{defs:0,relations:0,quant:0,clarity:0}, misses:[`Write at least ${SLO_CONFIG.signals.clarity.minWords} words to receive a score.`] };
+      }
+      const hasDefs = SLO_CONFIG.signals.defs.requiredAny.every(re=>re.test(t));
+      const hasRelations = SLO_CONFIG.signals.relations.requiredAny.some(re=>re.test(t));
+      const hasQuant = (SLO_CONFIG.signals.quant.units.some(re=>re.test(t)) && SLO_CONFIG.signals.quant.number.test(t));
+
+      // full credit only if all signals present
+      const defsPts = hasDefs ? 100 : 0;
+      const relPts = hasRelations ? 100 : 0;
+      const qPts = hasQuant ? 100 : 0;
+      const cPts = 100;
+
+      let total = 0;
+      if(hasDefs && hasRelations && hasQuant) {
+        total = 100;
+      } else {
+        // partial credit distribution
+        total = Math.round(defsPts*0.25 + relPts*0.45 + qPts*0.25 + cPts*0.05);
+      }
+
+      let levelGuess = 0;
+      for(const lvl of SLO_CONFIG.levels){ if(total>=lvl.min) levelGuess = lvl.id; }
+
+      const misses = [];
+      if(!hasDefs) misses.push("Name and define GPP and NPP.");
+      if(!hasRelations) misses.push("Explain clearly that GPP is total photosynthesis; NPP = GPP − respiration.");
+      if(!hasQuant) misses.push("Add a number with correct units (e.g., kcal/m²/yr).");
+
+      return { total, levelGuess, details:{defs:defsPts,relations:relPts,quant:qPts,clarity:cPts}, misses };
+    }
+
+    const responseEl = document.getElementById('response');
+    const runBtn = document.getElementById('run');
+    const wcDisplay = document.getElementById('wcDisplay');
+
+    function updateWC(){
+      const n = countWords(responseEl.value);
+      wcDisplay.textContent = n+" / 100 words";
+      const ok = n >= SLO_CONFIG.signals.clarity.minWords;
+      wcDisplay.className = ok ? 'wc-ok' : 'wc-no';
+      runBtn.disabled = !ok;
+    }
+
+    responseEl.addEventListener('input', updateWC);
+    updateWC();
+
+    document.getElementById('run').addEventListener('click', ()=>{
+      const result = scoreResponse(responseEl.value);
+      document.getElementById('overallCard').style.display = 'block';
+      document.getElementById('breakdownCard').style.display = 'block';
+      document.getElementById('nextCard').style.display = 'block';
+
+      document.getElementById('overall').textContent = result.total+"/100";
+      document.getElementById('barFill').style.width = result.total+"%";
+      document.getElementById('defsVal').textContent = result.details.defs;
+      document.getElementById('relVal').textContent = result.details.relations;
+      document.getElementById('quantVal').textContent = result.details.quant;
+      document.getElementById('clarVal').textContent = result.details.clarity;
+
+      document.getElementById('pill').textContent = SLO_CONFIG.levels.find(l=>l.id===result.levelGuess).label;
+
+      const missList = document.getElementById('missList');
+      missList.innerHTML = '';
+      result.misses.forEach(m => {
+        const li = document.createElement('li');
+        li.textContent = m;
+        missList.appendChild(li);
+      });
+    });
+  </script>
+</body>
+</html>
